@@ -75,6 +75,7 @@ object AppModel {
         prefs = app.getSharedPreferences("mesfichiers", Context.MODE_PRIVATE)
         showHidden = prefs.getBoolean("hidden", false)
         loadServers()
+        Updater.init(app)
         scope.launch(Dispatchers.IO) { FileCache.trim() }
     }
 

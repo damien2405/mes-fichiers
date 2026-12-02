@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +57,9 @@ private data class Tile(val label: String, val glyph: Glyph, val color: Color, v
 fun HomeScreen() {
     val cs = MaterialTheme.colorScheme
     var menu by remember { mutableStateOf(false) }
+    var updDialog by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { Updater.autoCheck() }
+    if (updDialog) UpdateDialog { updDialog = false }
     val root = remember { Environment.getExternalStorageDirectory().absolutePath }
 
     val tiles = listOf(
@@ -89,6 +93,13 @@ fun HomeScreen() {
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
+                        text = { Text("Mises à jour…") },
+                        onClick = {
+                            menu = false
+                            updDialog = true
+                        }
+                    )
+                    DropdownMenuItem(
                         text = { Text(if (AppModel.showHidden) "Masquer les fichiers cachés" else "Afficher les fichiers cachés") },
                         onClick = {
                             AppModel.updateShowHidden(!AppModel.showHidden)
@@ -99,6 +110,7 @@ fun HomeScreen() {
             }
         }
 
+        UpdateBanner()
         StorageHero(root)
 
         SectionLabel("Catégories")
