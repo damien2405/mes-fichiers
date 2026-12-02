@@ -118,6 +118,8 @@ fun sortEntries(list: List<Entry>, key: Int, asc: Boolean): List<Entry> {
         else -> Comparator { a, b -> String.CASE_INSENSITIVE_ORDER.compare(a.name, b.name) }
     }
     val ordered = if (asc) cmp else cmp.reversed()
+    // tri par date ou taille : dossiers et fichiers mélangés, le fichier le plus récent passe en premier
+    if (key == 1 || key == 2) return list.sortedWith(ordered)
     val dirs = list.filter { it.isDir }.sortedWith(ordered)
     val files = list.filter { !it.isDir }.sortedWith(ordered)
     return dirs + files
