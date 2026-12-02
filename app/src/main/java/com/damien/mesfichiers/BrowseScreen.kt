@@ -156,8 +156,8 @@ private fun BrowseContent(loc: Loc) {
 
     var reload by remember { mutableIntStateOf(0) }
     var state by remember { mutableStateOf<Load>(AppModel.cache[loc]?.let { Load.Done(it) } ?: Load.Loading) }
-    var sortKey by rememberSaveable { mutableStateOf(if (isCategory) 1 else 0) }
-    var asc by rememberSaveable { mutableStateOf(!isCategory) }
+    val sortKey = AppModel.sortKey
+    val asc = AppModel.sortAsc
     var query by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = remember { mutableStateListOf<String>() }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -387,7 +387,7 @@ private fun BrowseContent(loc: Loc) {
                     DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                         SORT_LABELS.forEachIndexed { i, l ->
                             DropdownMenuItem(text = { Text(l) }, onClick = {
-                                sortKey = i
+                                AppModel.updateSort(i, asc)
                                 sortMenu = false
                             })
                         }
@@ -397,7 +397,7 @@ private fun BrowseContent(loc: Loc) {
                     if (asc) "↑" else "↓",
                     fontSize = 18.sp,
                     color = cs.onSurfaceVariant,
-                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { asc = !asc }.padding(horizontal = 10.dp, vertical = 6.dp)
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { AppModel.updateSort(sortKey, !asc) }.padding(horizontal = 10.dp, vertical = 6.dp)
                 )
                 IconButton(onClick = { gridMode = !grid }, modifier = Modifier.size(38.dp)) {
                     GlyphIcon(if (grid) Glyph.LIST else Glyph.GRID, cs.onSurfaceVariant, Modifier.size(22.dp))

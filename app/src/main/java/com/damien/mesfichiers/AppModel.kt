@@ -52,6 +52,12 @@ object AppModel {
     var showHidden by mutableStateOf(false)
         private set
 
+    /** Tri choisi (0 nom, 1 date, 2 taille, 3 type), mémorisé pour tous les dossiers. Par défaut : récents d'abord. */
+    var sortKey by mutableIntStateOf(1)
+        private set
+    var sortAsc by mutableStateOf(false)
+        private set
+
     /** Dernier listing connu de chaque dossier : affiché tout de suite pendant le rechargement. */
     val cache = HashMap<Loc, List<Entry>>()
 
@@ -74,9 +80,17 @@ object AppModel {
         app = ctx.applicationContext
         prefs = app.getSharedPreferences("mesfichiers", Context.MODE_PRIVATE)
         showHidden = prefs.getBoolean("hidden", false)
+        sortKey = prefs.getInt("sortKey", 1).coerceIn(0, 3)
+        sortAsc = prefs.getBoolean("sortAsc", false)
         loadServers()
         Updater.init(app)
         scope.launch(Dispatchers.IO) { FileCache.trim() }
+    }
+
+    fun updateSort(key: Int, asc: Boolean) {
+        sortKey = key
+        sortAsc = asc
+        prefs.edit().putInt("sortKey", key).putBoolean("sortAsc", asc).apply()
     }
 
     fun updateShowHidden(v: Boolean) {
