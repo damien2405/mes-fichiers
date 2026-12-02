@@ -117,7 +117,7 @@ fun HomeScreen() {
                     glyph = Glyph.SERVER,
                     color = Color(0xFF3B7BFF),
                     title = s.name,
-                    subtitle = "FTP · " + s.cfg.host,
+                    subtitle = (if (s.cfg.protocol == Protocol.SFTP) "SFTP" else "FTP") + " · " + s.cfg.host,
                     onClick = { AppModel.push(Screen.Browse(Loc.Ftp(s.id, "~"))) }
                 )
             }
@@ -125,7 +125,7 @@ fun HomeScreen() {
                 glyph = Glyph.SERVER,
                 color = Color(0xFF7A8090),
                 title = "Espace de stockage réseau",
-                subtitle = if (AppModel.servers.isEmpty()) "Ajouter ton serveur FTP" else "Ajouter ou modifier un serveur",
+                subtitle = if (AppModel.servers.isEmpty()) "Ajouter ton serveur FTP ou SFTP" else "Ajouter ou modifier un serveur",
                 onClick = { AppModel.push(Screen.Network) }
             )
         }

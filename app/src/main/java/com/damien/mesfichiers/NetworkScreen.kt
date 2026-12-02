@@ -88,7 +88,7 @@ fun NetworkScreen() {
 
             if (AppModel.servers.isEmpty()) {
                 Text(
-                    "Aucun serveur pour l'instant.\nAppuie sur + pour ajouter ton serveur FTP.",
+                    "Aucun serveur pour l'instant.\nAppuie sur + pour ajouter ton serveur FTP ou SFTP.",
                     color = cs.onSurfaceVariant,
                     fontSize = 16.sp,
                     modifier = Modifier.padding(32.dp)

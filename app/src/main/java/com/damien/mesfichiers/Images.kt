@@ -16,7 +16,7 @@ import java.io.IOException
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicInteger
 
-/** Cache disque des fichiers récupérés sur un serveur FTP. */
+/** Cache disque des fichiers récupérés sur un serveur FTP ou SFTP. */
 object FileCache {
     private val counter = AtomicInteger()
 

@@ -63,6 +63,7 @@ fun FormScreen(screen: Screen.Form) {
     val scope = rememberCoroutineScope()
 
     var host by rememberSaveable { mutableStateOf(existing?.cfg?.host ?: "") }
+    var proto by rememberSaveable { mutableStateOf(existing?.cfg?.protocol?.ordinal ?: 0) }
     var port by rememberSaveable { mutableStateOf((existing?.cfg?.port ?: 21).toString()) }
     var sec by rememberSaveable { mutableStateOf(existing?.cfg?.security?.ordinal ?: 0) }
     var user by rememberSaveable { mutableStateOf(existing?.cfg?.user ?: "") }
@@ -80,16 +81,18 @@ fun FormScreen(screen: Screen.Form) {
     fun build(): FtpConfig? {
         val p = port.trim().toIntOrNull()
         if (host.isBlank() || p == null || p < 1 || p > 65535) return null
+        val sftp = Protocol.entries[proto] == Protocol.SFTP
         return FtpConfig(
+            protocol = Protocol.entries[proto],
             host = host.trim(),
             port = p,
-            security = Security.entries[sec],
+            security = if (sftp) Security.NONE else Security.entries[sec],
             user = user.trim(),
             password = pass,
-            anonymous = anon,
+            anonymous = !sftp && anon,
             passive = passive,
             encoding = if (enc == 1) "ISO-8859-1" else "UTF-8",
-            trustAll = trust,
+            trustAll = !sftp && trust,
             startPath = startPath.trim()
         )
     }
@@ -101,7 +104,7 @@ fun FormScreen(screen: Screen.Form) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
                 }
                 Text(
-                    if (existing == null) "Nouveau serveur FTP" else "Détails concernant " + existing.name,
+                    if (existing == null) "Nouveau serveur" else "Détails concernant " + existing.name,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1
@@ -109,22 +112,34 @@ fun FormScreen(screen: Screen.Form) {
             }
 
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
+                val isSftp = proto == Protocol.SFTP.ordinal
+                Choice("Protocole", Protocol.entries.map { it.label }, proto) { i ->
+                    // on adapte le port s'il était encore à la valeur par défaut de l'autre protocole
+                    val old = Protocol.entries[proto].defaultPort.toString()
+                    if (port.trim() == old || port.isBlank()) port = Protocol.entries[i].defaultPort.toString()
+                    proto = i
+                }
                 Field("Adresse", host, { host = it }, keyboard = KeyboardType.Uri)
                 Field("Port", port, { port = it }, keyboard = KeyboardType.Number)
-                Choice("Sécurité", Security.entries.map { it.label }, sec) { sec = it }
-                if (sec != 0) {
-                    CheckRow("Accepter un certificat auto-signé", trust) { trust = it }
+                if (!isSftp) {
+                    Choice("Sécurité", Security.entries.map { it.label }, sec) { sec = it }
+                    if (sec != 0) {
+                        CheckRow("Accepter un certificat auto-signé", trust) { trust = it }
+                    }
                 }
-                Field("Nom d'utilisateur", user, { user = it }, enabled = !anon)
+                val noLogin = anon && !isSftp
+                Field("Nom d'utilisateur", user, { user = it }, enabled = !noLogin)
                 Field(
-                    "Mot de passe", pass, { pass = it }, enabled = !anon,
+                    "Mot de passe", pass, { pass = it }, enabled = !noLogin,
                     keyboard = KeyboardType.Password, hide = !showPass,
                     trailing = {
                         TextButton(onClick = { showPass = !showPass }) { Text(if (showPass) "Masquer" else "Afficher") }
                     }
                 )
-                CheckRow("Se connecter anonymement", anon) { anon = it }
-                Choice("Mode de transfert", listOf("Passif", "Actif"), if (passive) 0 else 1) { passive = it == 0 }
+                if (!isSftp) {
+                    CheckRow("Se connecter anonymement", anon) { anon = it }
+                    Choice("Mode de transfert", listOf("Passif", "Actif"), if (passive) 0 else 1) { passive = it == 0 }
+                }
                 Field("Dossier de départ (facultatif)", startPath, { startPath = it }, keyboard = KeyboardType.Uri)
                 Field("Pseudo", name, { name = it })
                 Choice("Codage", listOf("UTF-8", "ISO-8859-1"), enc) { enc = it }

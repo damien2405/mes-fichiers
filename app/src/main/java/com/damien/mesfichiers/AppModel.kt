@@ -130,9 +130,15 @@ object AppModel {
                     } catch (e: Exception) {
                         Security.NONE
                     }
+                    val proto = try {
+                        Protocol.valueOf(o.optString("proto", "FTP"))
+                    } catch (e: Exception) {
+                        Protocol.FTP
+                    }
                     val cfg = FtpConfig(
+                        protocol = proto,
                         host = o.optString("host"),
-                        port = o.optInt("port", 21),
+                        port = o.optInt("port", proto.defaultPort),
                         security = sec,
                         user = o.optString("user"),
                         password = Vault.decrypt(o.optString("pw")),
@@ -157,6 +163,7 @@ object AppModel {
             val o = JSONObject()
             o.put("id", s.id)
             o.put("name", s.name)
+            o.put("proto", s.cfg.protocol.name)
             o.put("host", s.cfg.host)
             o.put("port", s.cfg.port)
             o.put("sec", s.cfg.security.name)
